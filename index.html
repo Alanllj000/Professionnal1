@@ -18,7 +18,7 @@
             --slider-progress: 0.5; /* 0.5 = Centre, 0 = Coin Haut/Gauche, 1 = Coin Bas/Droit */
             --knob-x: 50%;
             --knob-y: 50%;
-            --clip-offset: 0px; /* Décalage de la diagonale */
+            --knob-angle: 45deg; /* Angle de rotation des flèches */
         }
 
         /* --- RESET ET BASES --- */
@@ -29,7 +29,7 @@
             background-color: #1a1a1a;
             height: 100vh;
             width: 100vw;
-            overscroll-behavior: none; /* Empêche le rebond sur iOS */
+            overscroll-behavior: none; 
         }
 
         /* --- BARRE SUPÉRIEURE --- */
@@ -49,7 +49,7 @@
             height: calc(100vh - 60px);
             background: #333;
             overflow: hidden;
-            touch-action: none; /* Indispensable pour gérer le drag sans scroller */
+            touch-action: none; 
         }
 
         /* --- STYLE DES BLOCS (COMMUN) --- */
@@ -62,18 +62,18 @@
         }
 
         /* --- COULEURS --- */
-        .split-left { background-color: #D32F2F; z-index: 2; } /* Rouge au-dessus pour le clip-path */
-        .split-right { background-color: #1976D2; z-index: 1; } /* Bleu en dessous */
+        .split-left { background-color: #D32F2F; z-index: 2; }
+        .split-right { background-color: #1976D2; z-index: 1; }
 
         /* --- CONTENU TEXTE --- */
         .content {
             position: absolute;
             text-align: center; color: white;
-            transition: opacity 0.3s ease;
             width: 40vw; 
             text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            pointer-events: none; /* Clic traverse par défaut (réactivé en JS si besoin) */
+            pointer-events: none; 
             transform: translate(-50%, -50%);
+            /* Opacité gérée par JS */
         }
 
         .split-left .content { left: var(--left-x); top: var(--left-y); }
@@ -95,25 +95,24 @@
             pointer-events: none; white-space: nowrap;
             color: rgba(0, 0, 0, 0.4);
             transform: translate(-50%, -50%) rotate(var(--split-angle));
-            transition: opacity 0.4s ease;
-            opacity: 0; /* Caché par défaut desktop, affiché au hover */
+            opacity: 0; 
         }
         .split-left .overlay-text { left: var(--left-x); top: var(--left-y); }
         .split-right .overlay-text { left: var(--right-x); top: var(--right-y); }
 
         /* --- MODE DESKTOP (> 768px) --- */
         @media screen and (min-width: 769px) {
-            /* Clip Path Desktop : Diagonale fixe */
             .split-left { clip-path: polygon(0 0, 100% 0, 0 100%); }
             .split-right { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
-            /* Effets Hover Desktop */
+            /* Transition CSS uniquement sur Desktop */
+            .overlay-text, .content { transition: opacity 0.3s ease; }
+
             .split { transition: transform 0.5s ease-in-out, z-index 0s; }
             .split:hover { z-index: 10; transform: scale(1.05); }
             .split:hover .content { opacity: 0; }
             .split:hover .overlay-text { opacity: 1; }
             
-            /* Cacher le bouton slider sur Desktop */
             #drag-knob { display: none; }
         }
 
@@ -122,19 +121,12 @@
             .top-bar { font-size: 0.9rem; height: 50px; }
             .split-container { height: calc(100vh - 50px); }
 
-            /* Sur mobile, on change la logique :
-               Le Rouge (.split-left) est au-dessus. On manipule son clip-path pour révéler le bleu.
-            */
-            .split-left {
-                /* Le clip-path est calculé dynamiquement en JS, mais voici la base */
-                /* On part d'un triangle qui couvre le coin haut gauche */
-                will-change: clip-path; /* Optimisation performance */
-            }
+            .split-left { will-change: clip-path; }
 
             /* Styles Texte Mobile */
             .content {
-                width: 80vw; /* Plus large sur mobile */
-                opacity: 0; /* Caché au départ (au centre) */
+                width: 85vw;
+                opacity: 0; 
                 z-index: 20;
             }
             .content h2 { font-size: 1.8rem; }
@@ -142,45 +134,44 @@
             .price { font-size: 1.2rem; }
             .disclaimer { font-size: 0.7rem; }
 
-            /* Positionnement fixe au centre pour le contenu final */
+            /* Positionnement fixe au centre */
             .split-left .content, .split-right .content {
                 left: 50% !important;
                 top: 50% !important;
             }
 
-            /* Texte Décoratif Mobile (Toujours visible au départ) */
+            /* Texte Décoratif Mobile */
             .overlay-text {
-                opacity: 1; /* Visible par défaut */
+                opacity: 1; 
                 font-size: 15vw;
                 z-index: 5;
-                /* Positionnement dynamique par JS pour suivre les zones */
             }
             
-            /* Le bouton slider (Knob) */
+            /* Bouton Slider */
             #drag-knob {
                 position: absolute;
                 width: 60px; height: 60px;
                 background: white;
                 border-radius: 50%;
-                top: 0; left: 0; /* Positionné via transform */
+                top: 0; left: 0; 
                 transform: translate3d(calc(var(--knob-x) - 50%), calc(var(--knob-y) - 50%), 0);
                 z-index: 100;
                 box-shadow: 0 4px 15px rgba(0,0,0,0.4);
                 display: flex;
                 justify-content: center; align-items: center;
                 cursor: pointer;
-                /* Animation de "respiration" pour inviter au clic */
                 animation: pulse 2s infinite;
-                touch-action: none; /* Empêche le navigateur de gérer le touch */
+                touch-action: none; 
             }
 
-            /* Les flèches dans le bouton */
+            /* Flèches dynamiques */
             #drag-knob::after {
                 content: '';
                 width: 24px; height: 24px;
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='19' y1='19' x2='5' y2='5'%3E%3C/line%3E%3Cpolyline points='19 12 19 19 12 19'%3E%3C/polyline%3E%3Cpolyline points='5 12 5 5 12 5'%3E%3C/polyline%3E%3C/svg%3E");
                 background-size: contain;
-                transform: rotate(45deg); /* Oriente les flèches vers les coins */
+                /* Rotation calculée en JS pour pointer vers les vrais coins */
+                transform: rotate(var(--knob-angle)); 
             }
 
             @keyframes pulse {
@@ -197,7 +188,7 @@
 
     <div class="split-container" id="container">
         
-        <!-- BOUTON SLIDER (Mobile uniquement) -->
+        <!-- BOUTON SLIDER -->
         <div id="drag-knob"></div>
 
         <!-- GAUCHE / ROUGE -->
@@ -234,7 +225,6 @@
         const knob = document.getElementById('drag-knob');
         const splitLeft = document.getElementById('split-left');
         
-        // Éléments Textes
         const txtSport = document.getElementById('text-sport');
         const txtEsprit = document.getElementById('text-esprit');
         const contentSport = document.getElementById('content-sport');
@@ -242,36 +232,37 @@
 
         let width, height;
         let isMobile = false;
-        
-        // Variables d'état du slider
         let isDragging = false;
-        let sliderProgress = 0.5; // 0.5 = Milieu
-        let animationFrame;
+        let sliderProgress = 0.5;
 
-        // --- 1. INITIALISATION & RESIZE ---
+        // --- 1. CONFIGURATION & GEOMETRIE ---
         function updateDimensions() {
             width = container.offsetWidth;
             height = container.offsetHeight;
             isMobile = window.innerWidth <= 768;
 
             if (isMobile) {
-                // Force l'angle pour mobile (diagonale visuelle)
+                // Calcul de l'angle de la diagonale écran (en radians)
                 const angleRad = Math.atan2(height, width);
                 const angleDeg = angleRad * (180 / Math.PI);
                 
-                // Mettre à jour l'angle global
+                // Mettre à jour l'inclinaison des textes Sport/Esprit
                 document.documentElement.style.setProperty('--split-angle', `-${angleDeg}deg`);
 
-                // Initialiser le slider au centre si on n'est pas en train de draguer
+                // CORRECTION 4: Orientation des flèches
+                // L'image SVG est par défaut orientée à 45deg (diagonale d'un carré).
+                // On doit ajouter la différence pour matcher la diagonale de l'écran.
+                // Si l'écran est carré (45deg), correction = 0.
+                const correction = angleDeg - 45; 
+                document.documentElement.style.setProperty('--knob-angle', `${correction}deg`);
+
                 if (!isDragging) updateSliderVisuals(sliderProgress);
             } else {
-                // Logique Desktop (Centroïdes)
                 desktopLayout();
             }
         }
 
         function desktopLayout() {
-            // Recalcul simple de l'angle et des positions desktop
             const angleRad = Math.atan(height / width);
             const angleDeg = angleRad * (180 / Math.PI);
             const root = document.documentElement;
@@ -281,7 +272,7 @@
             root.style.setProperty('--right-x', `66.66%`);
             root.style.setProperty('--right-y', `66.66%`);
             
-            // Reset visuel mobile
+            // Reset visuel
             splitLeft.style.clipPath = '';
             txtSport.style.opacity = '';
             txtEsprit.style.opacity = '';
@@ -289,14 +280,12 @@
             contentEsprit.style.opacity = '';
         }
 
-        // --- 2. LOGIQUE MOBILE (SLIDER & CLIP-PATH) ---
-        
+        // --- 2. LOGIQUE DU SLIDER ---
         function updateSliderVisuals(progress) {
-            // progress : 0 (Haut-Gauche) -> 1 (Bas-Droite)
-            
-            // A. Position du Knob (Restreint à la diagonale Haut-Gauche -> Bas-Droite)
-            // On ajoute une marge de sécurité (padding) pour que le bouton reste cliquable
-            const padding = 40; // px
+            // CORRECTION 1: Marges de sécurité augmentées pour éviter que le bouton sorte
+            // Bouton fait 60px. Rayon 30px.
+            // Padding précédent 40px -> augmenté à 60px pour garantir visibilité totale + petite marge
+            const padding = 60; 
             const safeWidth = width - (padding * 2);
             const safeHeight = height - (padding * 2);
 
@@ -306,101 +295,14 @@
             document.documentElement.style.setProperty('--knob-x', `${kX}px`);
             document.documentElement.style.setProperty('--knob-y', `${kY}px`);
 
-            // B. Calcul du Clip-Path (Le Plan Incliné)
-            // L'équation de la diagonale de séparation (Bottom-Left -> Top-Right)
-            // Le slider se déplace perpendiculairement à cette ligne de coupe visuelle ?
-            // Non, pour simplifier : on déplace une ligne parallèle à la diagonale visuelle.
-            // La pente m = - height / width.
-            // Equation : y = mx + p.  (p varie selon le slider).
-            // On veut que la ligne passe par le bouton (kX, kY).
-            // p = kY - m*kX.
-            
-            // Pour le CSS clip-path polygon, on doit trouver les intersections avec les bords.
-            // On veut définir la zone ROUGE (split-left). C'est la zone EN DESSOUS de la ligne ?
-            // Sur desktop: Rouge est Top-Left triangle. Donc polygon(0 0, 100 0, 0 100).
-            // Ici on va faire glisser l'hypoténuse.
-            
-            // Points du polygone rouge : (0,0) est toujours inclus.
-            // On cherche l'intersection de la ligne passant par (kX, kY) avec :
-            // Bord droit (x=width) ou Bord bas (y=height).
-            
-            // Pente m (négative)
+            // Calcul du Clip-Path (Plan Incliné)
             const m = - height / width;
-            const p = kY - (m * kX); // Ordonnée à l'origine de la ligne de coupe actuelle
-
-            // Intersection avec bord Haut (y=0) => x = -p/m
-            const xTop = -p / m;
-            
-            // Intersection avec bord Droit (x=width) => y = m*width + p
-            const yRight = (m * width) + p;
-            
-            // Intersection avec bord Gauche (x=0) => y = p
-            const yLeft = p;
-            
-            // Intersection avec bord Bas (y=height) => x = (height - p) / m
-            const xBottom = (height - p) / m;
-
-            // Construction du Polygone dynamique.
-            // Le coin (0,0) est fixe.
-            let polyPoints = "0px 0px"; 
-
-            // Est-ce que la ligne coupe le bord haut ? (xTop > 0 et xTop < width)
-            // Si le slider est très à droite, la ligne coupe le bord haut.
-            if (xTop >= 0 && xTop <= width) {
-                polyPoints += `, ${xTop}px 0px`;
-            } else {
-                // Sinon elle coupe le bord droit ou est au-delà
-                polyPoints += `, ${width}px 0px`; // Coin Haut-Droit inclus si on est très loin
-                if (yRight >= 0 && yRight <= height) {
-                     polyPoints += `, ${width}px ${yRight}px`;
-                } else {
-                    // Si on couvre tout...
-                }
-            }
-
-            // On doit fermer vers le bas.
-            // La ligne coupe le bord gauche ou bas.
-            if (yLeft >= 0 && yLeft <= height) {
-                polyPoints += `, 0px ${yLeft}px`;
-            } else if (xBottom >= 0 && xBottom <= width) {
-                // Coupe le bord bas
-                polyPoints += `, ${width}px ${height}px, ${xBottom}px ${height}px, 0px ${height}px`; 
-                // Note: l'ordre est important, là c'est un peu "hacky".
-            }
-            
-            // MÉTHODE ROBUSTE : "Grand Triangle Coulissant"
-            // On définit un polygone immense qui bouge.
-            // Le point "Flottant 1" est sur le bord haut/droit. Le point "Flottant 2" est sur le bord gauche/bas.
-            // DeltaX et DeltaY par rapport au centre.
-            // Décalage diagonal.
-            
-            // Simplification géométrique :
-            // On calcule l'offset par rapport à la diagonale centrale.
-            // Diagonale centrale passe par (w/2, h/2).
-            // Notre ligne passe par (kX, kY).
-            // Vecteur translation.
-            
-            // Calculons simplement deux points très loin en dehors de l'écran qui forment la ligne
-            // Ligne : y - kY = m(x - kX)
-            // Point A (x = -width): y = kY + m(-width - kX)
-            // Point B (x = 2*width): y = kY + m(2*width - kX)
-            
+            const p = kY - (m * kX); 
             const pA_x = -width;
             const pA_y = kY + m * (pA_x - kX);
             const pB_x = 2 * width;
             const pB_y = kY + m * (pB_x - kX);
 
-            // Le polygone rouge doit couvrir le coin HAUT-GAUCHE (0,0).
-            // Donc polygon : (0,0), (2*width, 0) [loin à droite], Point B, Point A, (0, 2*height)...
-            // Plus simple : Le polygone est : (0,0) -> (Width, 0) -> (Ligne) -> (0, Height).
-            // Mais la ligne bouge.
-            
-            // Utilisons la technique du "coin infini"
-            // Polygon = (0,0), (Width, 0), [Point sur la ligne à droite], [Point sur la ligne à gauche]
-            
-            // Update du Clip Path rouge
-            // On utilise des valeurs larges pour être sûr de couvrir.
-            // On coupe par la droite (X grand) et par le bas (Y grand).
             splitLeft.style.clipPath = `polygon(
                 0 0, 
                 ${width * 3}px 0, 
@@ -408,105 +310,84 @@
                 ${pA_x}px ${pA_y}px
             )`;
 
-            // C. Gestion de l'opacité (Fade In/Out)
-            // Zone morte au centre (0.4 à 0.6) où les deux titres sont visibles
-            // Aux extrémités, on fade le titre et on affiche le contenu.
+            // --- GESTION DES OPACITÉS (CORRECTIONS 2 & 3) ---
+            
+            // On calcule la distance par rapport au centre (0 = centre, 0.5 = coin extrême)
+            const distFromCenter = Math.abs(progress - 0.5);
 
-            // 1. Titres Sport / Esprit
-            // Si progress < 0.2 (vers coin Haut Gauche, Rouge diminue, Bleu Gagne) -> Esprit RESTE, Sport DISPARAIT
-            // ATTENTION : "Sport" est sur le Rouge. "Esprit" est sur le Bleu.
-            // Si je glisse vers 0 (Haut-Gauche), le bouton remonte. La ligne remonte. Le ROUGE (Haut) devient PETIT. Le BLEU (Bas) devient GRAND.
-            // Donc à 0 : On voit tout le BLEU (Esprit).
-            // A 1 : On voit tout le ROUGE (Sport).
-            
-            // Logique Titles :
-            // Vers 0 (Bleu domine) : Opacité Sport -> 0.
-            // Vers 1 (Rouge domine) : Opacité Esprit -> 0.
-            
-            // Calcul opacité progressive
-            // De 0.5 à 0 : Sport fade out. (0 à 0.3)
-            // De 0.5 à 1 : Esprit fade out. (0.7 à 1)
-            
-            let opacitySport = Math.min(1, (progress) * 3); // 0 à 0.33 -> 0 à 1
-            let opacityEsprit = Math.min(1, (1 - progress) * 3); // 0.66 à 1 -> 1 à 0
+            // CORRECTION 3: "A la moitié du trajet (dist 0.25), texte visible à 50%"
+            // Formule : Opacité = Distance * 2.
+            // Si dist = 0 (Centre) -> Opacité = 0
+            // Si dist = 0.25 (Mi-chemin) -> Opacité = 0.5
+            // Si dist = 0.5 (Coin) -> Opacité = 1
+            let textOpacity = Math.min(1, distFromCenter * 2);
 
-            // 2. Contenus Détails (Coaching / Appui)
-            // Ils apparaissent quand on est proche des coins.
-            // Appui (Bleu) apparait si progress < 0.15
-            // Coaching (Rouge) apparait si progress > 0.85
-            
-            let opacityContentAppui = (progress < 0.15) ? (1 - (progress / 0.15)) : 0;
-            let opacityContentCoaching = (progress > 0.85) ? ((progress - 0.85) / 0.15) : 0;
+            // CORRECTION 2: "Les mots disparaissent en même temps que le texte apparaît"
+            // Donc Opacité Titre = 1 - Opacité Texte.
+            let titleOpacity = 1 - textOpacity;
 
-            // Application
-            txtSport.style.opacity = opacitySport;
-            txtEsprit.style.opacity = opacityEsprit;
-            
-            contentEsprit.style.opacity = opacityContentAppui;
-            contentSport.style.opacity = opacityContentCoaching;
-            
-            // Gestion pointer-events pour cliquer sur les liens
-            // Si totalement ouvert, on active les clicks sur le contenu
-            contentEsprit.style.pointerEvents = (progress < 0.05) ? 'auto' : 'none';
-            contentSport.style.pointerEvents = (progress > 0.95) ? 'auto' : 'none';
-            
-            // Positionner les textes décoratifs pour qu'ils suivent le mouvement mais restent lisibles
-            // On les garde aux centroïdes dynamiques (barycentre des zones restantes)
-            // C'est un peu complexe pour un script simple, on va utiliser des positions CSS fixes relatives
-            // qui marchent bien grâce au design centré.
+            // Application conditionnelle selon le côté
+            // Si progress < 0.5 (Vers le coin HAUT GAUCHE) -> On révèle le BLEU (Appui)
+            if (progress < 0.5) {
+                // On va vers le bleu : on montre le contenu bleu, on cache le titre bleu
+                contentEsprit.style.opacity = textOpacity;
+                txtEsprit.style.opacity = titleOpacity;
+                
+                // Le rouge (Sport) se fait écraser, on le cache aussi pour faire propre
+                contentSport.style.opacity = 0;
+                txtSport.style.opacity = titleOpacity;
+                
+                // Pointer events
+                contentEsprit.style.pointerEvents = (textOpacity > 0.8) ? 'auto' : 'none';
+                contentSport.style.pointerEvents = 'none';
+            } 
+            // Si progress > 0.5 (Vers le coin BAS DROIT) -> On révèle le ROUGE (Coaching)
+            else {
+                // On va vers le rouge : on montre le contenu rouge, on cache le titre rouge
+                contentSport.style.opacity = textOpacity;
+                txtSport.style.opacity = titleOpacity;
+
+                // Le bleu (Esprit) se fait écraser
+                contentEsprit.style.opacity = 0;
+                txtEsprit.style.opacity = titleOpacity;
+
+                // Pointer events
+                contentSport.style.pointerEvents = (textOpacity > 0.8) ? 'auto' : 'none';
+                contentEsprit.style.pointerEvents = 'none';
+            }
         }
 
-        // --- 3. GESTION DU DRAG (TACTILE) ---
-        
+        // --- 3. INTERACTION TACTILE ---
         knob.addEventListener('touchstart', (e) => {
             isDragging = true;
-            knob.style.animation = 'none'; // Arrêter l'animation pulse
+            knob.style.animation = 'none';
             knob.style.transform = `translate3d(calc(var(--knob-x) - 50%), calc(var(--knob-y) - 50%), 0) scale(1.2)`;
         }, {passive: false});
 
         window.addEventListener('touchmove', (e) => {
             if (!isDragging || !isMobile) return;
-            e.preventDefault(); // Empêcher le scroll
+            e.preventDefault(); 
 
             const touch = e.touches[0];
             const rect = container.getBoundingClientRect();
             
-            // Coordonnées relatives au conteneur
             const x = touch.clientX - rect.left;
             const y = touch.clientY - rect.top;
 
-            // Projection sur la diagonale (0,0) -> (W, H)
-            // On cherche le point sur la diagonale le plus proche du doigt (Projection vectorielle)
-            // Vecteur Diagonale D = (width, height)
-            // Vecteur Point P = (x, y)
-            // Projection = (P . D) / |D|^2
-            
+            // Projection vectorielle pour rester sur la diagonale
             const dotProduct = (x * width) + (y * height);
             const magnitudeSquared = (width * width) + (height * height);
-            
-            let t = dotProduct / magnitudeSquared;
-            
-            // Clamp (0 à 1)
-            t = Math.max(0, Math.min(1, t));
+            let t = Math.max(0, Math.min(1, dotProduct / magnitudeSquared));
             
             sliderProgress = t;
             updateSliderVisuals(sliderProgress);
-
         }, {passive: false});
 
         window.addEventListener('touchend', () => {
             if (!isDragging) return;
             isDragging = false;
             
-            // Snap Logic (Aimantation)
-            // Si < 50% du demi-segment (donc < 0.25 ou > 0.75), on snap au coin.
-            // Sinon on revient au milieu ? L'utilisateur disait : "Si le bouton a parcouru 50% du chemin entre le milieu et un coin"
-            // Milieu = 0.5. Coin = 0.
-            // 50% du chemin = 0.25.
-            // Donc si progress < 0.25 -> Go to 0.
-            // Si progress > 0.75 -> Go to 1.
-            // Sinon retour à 0.5.
-            
+            // Snap : si on est à moins de 25% ou plus de 75%, on va au coin
             let target = 0.5;
             if (sliderProgress < 0.25) target = 0;
             else if (sliderProgress > 0.75) target = 1;
@@ -517,33 +398,25 @@
         function animateSnap(target) {
             const start = sliderProgress;
             const dist = target - start;
-            const duration = 300; // ms
+            const duration = 300;
             const startTime = performance.now();
 
             function loop(now) {
                 const elapsed = now - startTime;
                 const p = Math.min(elapsed / duration, 1);
-                
-                // Ease out cubic
-                const ease = 1 - Math.pow(1 - p, 3);
+                const ease = 1 - Math.pow(1 - p, 3); // Ease out cubic
                 
                 sliderProgress = start + (dist * ease);
                 updateSliderVisuals(sliderProgress);
 
-                if (p < 1) {
-                    requestAnimationFrame(loop);
-                } else {
-                    // Fin de l'anim
-                    if (target === 0.5) knob.style.animation = 'pulse 2s infinite';
-                }
+                if (p < 1) requestAnimationFrame(loop);
+                else if (target === 0.5) knob.style.animation = 'pulse 2s infinite';
             }
             requestAnimationFrame(loop);
         }
 
-        // --- INIT ---
         window.addEventListener('load', () => {
             updateDimensions();
-            // Start at center
             if (isMobile) updateSliderVisuals(0.5); 
         });
         window.addEventListener('resize', updateDimensions);
